@@ -9,7 +9,7 @@
     (function () {
         if (!/\.github\.io$/i.test(location.hostname)) return;
         var base = document.createElement('base');
-        base.href = 'https://gcore.jsdelivr.net/gh/yaojc777/starlit-christmas-tree@main/site/';
+        base.href = 'https://gcore.jsdelivr.net/gh/yaojc777/starlit-christmas-tree@v4/site/';
         document.head.appendChild(base);
     })();
     </script>
@@ -148,7 +148,7 @@ h1 { word-break: break-word; }
     .fullscreen-overlay { padding: 12px; }
     #back-menu { left: 10px; bottom: 10px; font-size: 11px; padding: 6px 10px; }
     #diag { font-size: 10px; left: 8px; top: 8px; padding: 7px 9px; line-height: 1.6; }
-    #webcam-wrapper { width: 74px; height: 56px; bottom: 12px; right: 12px; }
+    #webcam-wrapper { width: 96px; height: 72px; bottom: 12px; right: 12px; }
 }
 </style>
 <link rel="stylesheet" href="./seasonal.css">
@@ -260,6 +260,7 @@ h1 { word-break: break-word; }
         let userAudio = null;
         let isCameraReady = false;
         let globalStream = null;
+        let photoLoadPromise = Promise.resolve();
         // ?demo=1 跳过授权与设置页，直接看画面（调试 / 截图用）
         const DEMO = new URLSearchParams(location.search).has('demo');
 
@@ -310,7 +311,15 @@ h1 { word-break: break-word; }
             status.innerText = "正在请求摄像头权限…";
 
             try {
-                globalStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                globalStream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        frameRate: { ideal: 24, max: 30 }
+                    }
+                });
                 isCameraReady = true;
                 status.innerText = "摄像头已授权，正在加载手势模型";
                 if (window.initMediaPipeModule) window.initMediaPipeModule(globalStream);
@@ -331,27 +340,30 @@ h1 { word-break: break-word; }
             const btn = document.getElementById(btnId);
             if (input.files && input.files.length > 0) {
                 btn.classList.add('selected');
-                btn.innerText = `已选 ${input.files.length} 个文件`;
                 if (btnId === 'photo-btn') {
-                    userPhotos = [];
-                    Array.from(input.files).forEach(file => {
-                        const reader = new FileReader();
-                        reader.onload = (e) => {
-                            const img = new Image();
-                            img.src = e.target.result;
-                            img.onload = () => {
-                                userPhotos.push({ src: e.target.result, aspect: img.width / img.height });
-                            };
-                        };
-                        reader.readAsDataURL(file);
+                    const files = Array.from(input.files);
+                    const limit = window.StarlitExtras ? window.StarlitExtras.getPhotoLimit() : 32;
+                    const selected = files.slice(0, limit);
+                    btn.innerText = `处理中 ${selected.length} 张…`;
+                    photoLoadPromise = window.StarlitExtras.preparePhotos(selected).then(function (photos) {
+                        userPhotos = photos;
+                        btn.innerText = files.length > limit
+                            ? `已选 ${photos.length} 张（上限 ${limit} 张）`
+                            : `已选 ${photos.length} 张`;
+                    }).catch(function (error) {
+                        console.warn('Photo preparation failed:', error);
+                        userPhotos = [];
+                        btn.innerText = '读取失败，请重新选择';
                     });
                 } else if (btnId === 'music-btn') {
                     userAudio = input.files[0];
+                    btn.innerText = `已选 ${input.files.length} 个文件`;
                 }
             }
         }
 
-        function finishSetupAndReveal() {
+        async function finishSetupAndReveal() {
+            await photoLoadPromise;
             const greeting = document.getElementById('greeting-input').value.trim() || "Merry Christmas";
             document.getElementById('main-title').innerText = greeting;
 
@@ -1395,9 +1407,13 @@ h1 { word-break: break-word; }
         };
 
         let lastVideoTime = -1;
+        let lastDetectAt = 0;
         let predictRunning = false;
         let candAction = null, candCount = 0;
-        const STABLE_FRAMES = 6;
+        const IS_SMALL_SCREEN = Math.min(window.innerWidth, window.innerHeight) < 620
+            || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        const STABLE_FRAMES = IS_SMALL_SCREEN ? 3 : 5;
+        const DETECT_INTERVAL = IS_SMALL_SCREEN ? 85 : 50;
 
         function startPredict() {
             if (predictRunning) return;
@@ -1411,9 +1427,9 @@ h1 { word-break: break-word; }
             const palm = Math.max(d(0, 9), 1e-6);
             let extended = 0;
             [[8, 6], [12, 10], [16, 14], [20, 18]].forEach(function (pair) {
-                if (d(pair[0], 0) > d(pair[1], 0) * 1.22) extended++;
+                if (d(pair[0], 0) > d(pair[1], 0) * 1.15) extended++;
             });
-            const indexOpen = d(8, 0) > d(5, 0) * 1.10;
+            const indexOpen = d(8, 0) > d(5, 0) * 1.05;
             return { extended: extended, palm: palm, pinch: d(4, 8) / palm, indexOpen: indexOpen };
         }
 
@@ -1421,17 +1437,32 @@ h1 { word-break: break-word; }
             if (STATE.mode === 'FOCUS') return (g.pinch > 0.55) ? 'SCATTER' : null;
             const hasPhoto = particleSystem.some(function (p) { return p.type === 'PHOTO'; });
             if (g.pinch < 0.30 && g.indexOpen) return hasPhoto ? 'FOCUS' : null;
-            if (g.extended >= 4) return 'SCATTER';
+            if (g.extended >= 3) return 'SCATTER';
             if (g.extended <= 1) return 'TREE';
             return null;
         }
 
         async function predictWebcam() {
             try {
-                if (video && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+                const now = performance.now();
+                if (video && video.readyState >= 2 && video.currentTime !== lastVideoTime
+                    && now - lastDetectAt >= DETECT_INTERVAL) {
                     lastVideoTime = video.currentTime;
+                    lastDetectAt = now;
+                    if (webcamCtx && video.videoWidth && video.videoHeight) {
+                        const vw = video.videoWidth, vh = video.videoHeight;
+                        const targetAspect = 4 / 3, srcAspect = vw / vh;
+                        let sx = 0, sy = 0, sw = vw, sh = vh;
+                        if (srcAspect > targetAspect) { sw = vh * targetAspect; sx = (vw - sw) / 2; }
+                        else { sh = vw / targetAspect; sy = (vh - sh) / 2; }
+                        webcamCtx.save();
+                        webcamCtx.translate(webcamCanvas.width, 0);
+                        webcamCtx.scale(-1, 1);
+                        webcamCtx.drawImage(video, sx, sy, sw, sh, 0, 0, webcamCanvas.width, webcamCanvas.height);
+                        webcamCtx.restore();
+                    }
                     if (handLandmarker) {
-                        const result = handLandmarker.detectForVideo(video, performance.now());
+                        const result = handLandmarker.detectForVideo(video, now);
                         const hits = (result && result.landmarks) ? result.landmarks : [];
                         if (hits.length > 0) {
                             const lm = hits[0];

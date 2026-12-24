@@ -133,7 +133,7 @@
         var photoButton = document.getElementById('photo-btn');
         if (photoButton && !photoButton.classList.contains('selected')) {
             photoButton.classList.add('default-selected');
-            photoButton.textContent = '内置 8 张 · 点击替换';
+            photoButton.textContent = '内置 8 张 · 点击替换（最多 ' + getPhotoLimit() + ' 张）';
         }
 
         var musicButton = document.getElementById('music-btn');
@@ -149,6 +149,60 @@
             return true;
         }
         return false;
+    }
+
+    function isMobileDevice() {
+        return /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent)
+            || Math.min(window.innerWidth, window.innerHeight) < 620;
+    }
+
+    function getPhotoLimit() {
+        return isMobileDevice() ? 16 : 32;
+    }
+
+    function loadOnePhoto(file, maxEdge) {
+        return new Promise(function (resolve, reject) {
+            var objectUrl = URL.createObjectURL(file);
+            var image = new Image();
+            image.onload = function () {
+                try {
+                    var width = image.naturalWidth || image.width;
+                    var height = image.naturalHeight || image.height;
+                    var scale = Math.min(1, maxEdge / Math.max(width, height));
+                    if (scale >= 0.98) {
+                        resolve({ src: objectUrl, aspect: width / height });
+                        return;
+                    }
+
+                    var canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(width * scale));
+                    canvas.height = Math.max(1, Math.round(height * scale));
+                    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(objectUrl);
+                    resolve({
+                        src: canvas.toDataURL('image/jpeg', 0.84),
+                        aspect: canvas.width / canvas.height
+                    });
+                } catch (error) {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(error);
+                }
+            };
+            image.onerror = function () {
+                URL.revokeObjectURL(objectUrl);
+                reject(new Error('图片读取失败'));
+            };
+            image.src = objectUrl;
+        });
+    }
+
+    function preparePhotos(files) {
+        var limit = getPhotoLimit();
+        var maxEdge = limit === 16 ? 640 : 960;
+        var selected = Array.prototype.slice.call(files || [], 0, limit);
+        return Promise.all(selected.map(function (file) {
+            return loadOnePhoto(file, maxEdge);
+        }));
     }
 
     function boot() {
@@ -174,6 +228,8 @@
         playMusic: playMusic,
         toggleMusic: toggleMusic,
         addDefaultPhotos: addDefaultPhotos,
-        prepareDefaultSetupUI: prepareDefaultSetupUI
+        prepareDefaultSetupUI: prepareDefaultSetupUI,
+        getPhotoLimit: getPhotoLimit,
+        preparePhotos: preparePhotos
     };
 })();
