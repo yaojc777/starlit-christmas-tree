@@ -7,17 +7,28 @@
     <link rel="dns-prefetch" href="//gcore.jsdelivr.net">
     <script>
     (function () {
-        if (!/\.github\.io$/i.test(location.hostname)) return;
+        var assetBase = /\.github\.io$/i.test(location.hostname)
+            ? 'https://gcore.jsdelivr.net/gh/yaojc777/starlit-christmas-tree@v5/site/'
+            : new URL('./', location.href).href;
+        window.__ASSET_BASE__ = assetBase;
         var base = document.createElement('base');
-        base.href = 'https://gcore.jsdelivr.net/gh/yaojc777/starlit-christmas-tree@v4/site/';
+        base.href = assetBase;
         document.head.appendChild(base);
+        [
+            'vendor/three/core/three.module.js',
+            'vendor/three/addons/postprocessing/EffectComposer.js',
+            'vendor/three/addons/postprocessing/RenderPass.js',
+            'vendor/three/addons/postprocessing/UnrealBloomPass.js',
+            'vendor/three/addons/environments/RoomEnvironment.js'
+        ].forEach(function (path) {
+            var link = document.createElement('link');
+            link.rel = 'modulepreload';
+            link.href = assetBase + path;
+            link.crossOrigin = 'anonymous';
+            document.head.appendChild(link);
+        });
     })();
     </script>
-    <link rel="modulepreload" href="./vendor/three/core/three.module.js" crossorigin>
-    <link rel="modulepreload" href="./vendor/three/addons/postprocessing/EffectComposer.js" crossorigin>
-    <link rel="modulepreload" href="./vendor/three/addons/postprocessing/RenderPass.js" crossorigin>
-    <link rel="modulepreload" href="./vendor/three/addons/postprocessing/UnrealBloomPass.js" crossorigin>
-    <link rel="modulepreload" href="./vendor/three/addons/environments/RoomEnvironment.js" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23040e1c'/%3E%3Cg stroke='%23bfeaff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M16 4v24'/%3E%3Cpath d='M5.6 10l20.8 12'/%3E%3Cpath d='M26.4 10L5.6 22'/%3E%3C/g%3E%3C/svg%3E">
     <title>冰雪圣诞树</title>
     <style>
@@ -508,9 +519,10 @@ h1 { word-break: break-word; }
 
         window.initMediaPipeModule = async function(existingStream) {
             // 手势库按需加载：万一它加载失败，圣诞树照常渲染，只是没有手势
+            const assetBase = window.__ASSET_BASE__ || new URL('./', location.href).href;
             let FilesetResolver, HandLandmarker;
             try {
-                const MP = await import('./vendor/mediapipe/vision_bundle.mjs');
+                const MP = await import(assetBase + 'vendor/mediapipe/vision_bundle.mjs');
                 FilesetResolver = MP.FilesetResolver;
                 HandLandmarker = MP.HandLandmarker;
             } catch (e) {
@@ -533,22 +545,28 @@ h1 { word-break: break-word; }
 
             try {
                 DIAG.model = '加载中…'; updateDiag();
-                const vision = await FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
+                const vision = await FilesetResolver.forVisionTasks(assetBase + "vendor/mediapipe/wasm");
                 const makeOpts = function (delegate) {
                     return {
-                        baseOptions: { modelAssetPath: './vendor/hand_landmarker.task', delegate: delegate },
+                        baseOptions: { modelAssetPath: assetBase + 'vendor/hand_landmarker.task', delegate: delegate },
                         runningMode: "VIDEO", numHands: 1
                     };
                 };
-                try {
-                    handLandmarker = await HandLandmarker.createFromOptions(vision, makeOpts("GPU"));
-                    DIAG.model = 'GPU 就绪';
-                } catch (gpuErr) {
-                    // 部分显卡/驱动不支持 GPU delegate，必须回落 CPU，否则整个识别直接失效
-                    console.warn("GPU delegate failed, retry with CPU:", gpuErr);
-                    handLandmarker = await HandLandmarker.createFromOptions(vision, makeOpts("CPU"));
-                    DIAG.model = 'CPU 就绪（GPU 不可用）';
+                const preferCPU = Math.min(window.innerWidth, window.innerHeight) < 620
+                    || /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent);
+                const delegates = preferCPU ? ['CPU', 'GPU'] : ['GPU', 'CPU'];
+                let lastDelegateError = null;
+                for (const delegate of delegates) {
+                    try {
+                        handLandmarker = await HandLandmarker.createFromOptions(vision, makeOpts(delegate));
+                        DIAG.model = delegate === 'GPU' ? 'GPU 就绪' : 'CPU 就绪';
+                        break;
+                    } catch (delegateError) {
+                        lastDelegateError = delegateError;
+                        console.warn(delegate + ' delegate failed:', delegateError);
+                    }
                 }
+                if (!handLandmarker) throw lastDelegateError || new Error('手势模型初始化失败');
                 updateDiag();
             } catch (initErr) {
                 DIAG.model = '加载失败';
