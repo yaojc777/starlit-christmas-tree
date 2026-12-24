@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
+    <link rel="dns-prefetch" href="//gcore.jsdelivr.net">
     <script>
     (function () {
         if (!/\.github\.io$/i.test(location.hostname)) return;
@@ -11,6 +13,11 @@
         document.head.appendChild(base);
     })();
     </script>
+    <link rel="modulepreload" href="./vendor/three/core/three.module.js" crossorigin>
+    <link rel="modulepreload" href="./vendor/three/addons/postprocessing/EffectComposer.js" crossorigin>
+    <link rel="modulepreload" href="./vendor/three/addons/postprocessing/RenderPass.js" crossorigin>
+    <link rel="modulepreload" href="./vendor/three/addons/postprocessing/UnrealBloomPass.js" crossorigin>
+    <link rel="modulepreload" href="./vendor/three/addons/environments/RoomEnvironment.js" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23040e1c'/%3E%3Cg stroke='%23bfeaff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M16 4v24'/%3E%3Cpath d='M5.6 10l20.8 12'/%3E%3Cpath d='M26.4 10L5.6 22'/%3E%3C/g%3E%3C/svg%3E">
     <title>冰雪圣诞树</title>
     <style>
@@ -575,7 +582,7 @@ h1 { word-break: break-word; }
             fitCamera();
             renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, Math.min(window.innerWidth, window.innerHeight) < 620 ? 1.35 : 2));
             renderer.toneMapping = THREE.ReinhardToneMapping; 
             renderer.toneMappingExposure = 1.5; 
             container.appendChild(renderer.domElement);
