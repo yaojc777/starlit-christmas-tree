@@ -11,13 +11,10 @@
 
 ![版本选择页](预览-选择页.png)
 
-## 七套配色
+## 四套配色
 
 | 版本 | 文件 | 特点 |
 | --- | --- | --- |
-| 冰晶螺旋 | `site/frozen.html` | 冷蓝六角雪花 + 银色双股光带 + 螺旋冰晶树身，专属合照挂满树身 |
-| 极光 | `site/aurora.html` | 流动极光帷幕 + 树身极光色带 + 虹彩冰晶棱柱 + 冰湖涟漪 |
-| 赛博霓虹 | `site/cyber.html` | 脉冲扫描波 + 全息扫描环 + Tron 网格地面 + 双股霓虹光轨 |
 | 鎏金 | `site/dream-gold.html` | 暖金富贵。42000 颗金色光点 + 72 颗会反光的立体挂饰 |
 | 星夜 | `site/dream.html` | 冷绿星光。深蓝夜空、星云与蓝紫微光 |
 | 经典 | `site/classic.html` | 抽象珠宝感。立方体与球体粒子聚成的锥形 |
@@ -41,7 +38,9 @@ python -m http.server 8777
 > 不能直接双击 HTML 打开。页面使用 ES Module 与 WASM，`file://` 协议下会被浏览器
 > 拦截，摄像头也只在 `localhost` 或 `https` 下可用。误开的话页面会给出提示。
 
-首次进入需要授权摄像头。你也可以在设置页填写祝福语、上传照片和背景音乐（都可跳过）。
+首次进入需要授权摄像头。页面已内置文档附件中的 8 张照片，以及循环播放的
+《Jingle Bells - Kevin MacLeod》；设置页仍可填写祝福语，或替换为自己的照片和音乐。
+右上角按钮可以随时播放 / 暂停背景音乐。
 
 ## 手势操作
 
@@ -87,13 +86,13 @@ python -m http.server 8777
 gesture-xmas-tree/
 ├── site/                       可直接运行的成品
 │   ├── index.html              首页 / 版本选择页
-│   ├── frozen.html             冰晶螺旋
-│   ├── aurora.html             极光
-│   ├── cyber.html              赛博霓虹
 │   ├── dream-gold.html         鎏金
 │   ├── dream.html              星夜
 │   ├── classic.html            经典
 │   ├── ice.html                冰雪
+│   ├── seasonal.css            艺术字、内置配乐按钮与统一视觉增强
+│   ├── seasonal.js             默认照片、默认配乐与替换逻辑
+│   ├── assets/                 8 张默认照片和默认背景音乐
 │   ├── start.bat               一键启动（Windows）
 │   ├── serve.ps1               本地静态服务，只用 Windows 自带 PowerShell
 │   └── vendor/                 全部运行时资源（three.js、MediaPipe、模型、字体）
@@ -130,4 +129,7 @@ Safari 16.4+。手机同样可用，但多数手机浏览器不允许网页直�
 具体改动见 [NOTICE](NOTICE)。
 
 第三方组件：three.js（MIT）、@mediapipe/tasks-vision（Apache-2.0）、
-Cinzel 字体（SIL Open Font License 1.1）。
+Cinzel / Ma Shan Zheng 字体（SIL Open Font License 1.1）。
+
+默认照片与《Jingle Bells - Kevin MacLeod》由用户提供，用于本项目页面展示；
+如公开再分发，请先确认素材与录音的使用授权范围。

@@ -1,0 +1,173 @@
+(function () {
+    'use strict';
+
+    var DEFAULT_PHOTOS = [
+        { src: './assets/photos/photo-01.jpeg', aspect: 1267 / 1901 },
+        { src: './assets/photos/photo-02.jpeg', aspect: 981 / 2130 },
+        { src: './assets/photos/photo-03.jpeg', aspect: 981 / 2130 },
+        { src: './assets/photos/photo-04.jpeg', aspect: 981 / 2130 },
+        { src: './assets/photos/photo-05.jpeg', aspect: 1267 / 1901 },
+        { src: './assets/photos/photo-06.jpeg', aspect: 1267 / 845 },
+        { src: './assets/photos/photo-07.jpeg', aspect: 864 / 1152 },
+        { src: './assets/photos/photo-08.jpeg', aspect: 1267 / 715 }
+    ];
+
+    var DEFAULT_AUDIO_SRC = './assets/audio/jingle-bells.mp3';
+    var audio = null;
+    var audioKey = '';
+    var objectUrl = '';
+
+    function ensureAudio() {
+        if (audio) return audio;
+
+        audio = new Audio();
+        audio.loop = true;
+        audio.volume = 0.46;
+        audio.preload = 'auto';
+        audio.addEventListener('play', syncMusicButton);
+        audio.addEventListener('pause', syncMusicButton);
+        audio.addEventListener('ended', syncMusicButton);
+        audio.addEventListener('error', function () {
+            syncMusicButton('背景音乐暂时无法播放');
+        });
+        return audio;
+    }
+
+    function setAudioSource(file) {
+        var player = ensureAudio();
+
+        if (file) {
+            var nextKey = 'file:' + file.name + ':' + file.size + ':' + file.lastModified;
+            if (audioKey !== nextKey) {
+                if (objectUrl) URL.revokeObjectURL(objectUrl);
+                objectUrl = URL.createObjectURL(file);
+                player.src = objectUrl;
+                audioKey = nextKey;
+            }
+            return player;
+        }
+
+        if (audioKey !== 'default') {
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+                objectUrl = '';
+            }
+            player.src = DEFAULT_AUDIO_SRC;
+            audioKey = 'default';
+        }
+        return player;
+    }
+
+    function syncMusicButton(errorText) {
+        var button = document.getElementById('music-toggle');
+        if (!button) return;
+
+        var playing = !!(audio && !audio.paused);
+        button.classList.toggle('is-playing', playing);
+        button.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        button.setAttribute('aria-label', playing ? '暂停背景音乐' : '播放背景音乐');
+        button.title = errorText || (playing ? '暂停背景音乐' : '播放背景音乐');
+    }
+
+    function playMusic(file) {
+        var player = setAudioSource(file);
+        var result;
+        try {
+            result = player.play();
+        } catch (error) {
+            syncMusicButton();
+            return Promise.resolve(false);
+        }
+
+        if (result && typeof result.then === 'function') {
+            return result.then(function () {
+                syncMusicButton();
+                return true;
+            }).catch(function () {
+                syncMusicButton();
+                return false;
+            });
+        }
+
+        syncMusicButton();
+        return Promise.resolve(true);
+    }
+
+    function toggleMusic() {
+        var player = ensureAudio();
+        if (player.paused) {
+            playMusic();
+        } else {
+            player.pause();
+        }
+    }
+
+    function injectMusicButton() {
+        if (document.getElementById('music-toggle')) return;
+
+        var button = document.createElement('button');
+        button.id = 'music-toggle';
+        button.type = 'button';
+        button.setAttribute('aria-label', '播放背景音乐');
+        button.setAttribute('aria-pressed', 'false');
+        button.title = '播放背景音乐';
+        button.innerHTML =
+            '<svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+                'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M11 5 6 9H3v6h3l5 4z"/>' +
+                '<path d="m16 9 5 6"/>' +
+                '<path d="m21 9-5 6"/>' +
+            '</svg>' +
+            '<svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+                'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M11 5 6 9H3v6h3l5 4z"/>' +
+                '<path d="M15.5 8.5a5 5 0 0 1 0 7"/>' +
+                '<path d="M18.5 5.5a9 9 0 0 1 0 13"/>' +
+            '</svg>';
+        button.addEventListener('click', toggleMusic);
+        document.body.appendChild(button);
+        syncMusicButton();
+    }
+
+    function prepareDefaultSetupUI() {
+        var photoButton = document.getElementById('photo-btn');
+        if (photoButton && !photoButton.classList.contains('selected')) {
+            photoButton.classList.add('default-selected');
+            photoButton.textContent = '内置 8 张 · 点击替换';
+        }
+
+        var musicButton = document.getElementById('music-btn');
+        if (musicButton && !musicButton.classList.contains('selected')) {
+            musicButton.classList.add('default-selected');
+            musicButton.textContent = '内置 Jingle Bells · 点击替换';
+        }
+    }
+
+    function addDefaultPhotos() {
+        if (window.addPhotosToRunningScene) {
+            window.addPhotosToRunningScene(DEFAULT_PHOTOS);
+            return true;
+        }
+        return false;
+    }
+
+    function boot() {
+        injectMusicButton();
+        prepareDefaultSetupUI();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+
+    window.StarlitExtras = {
+        DEFAULT_PHOTOS: DEFAULT_PHOTOS,
+        DEFAULT_AUDIO_SRC: DEFAULT_AUDIO_SRC,
+        playMusic: playMusic,
+        toggleMusic: toggleMusic,
+        addDefaultPhotos: addDefaultPhotos,
+        prepareDefaultSetupUI: prepareDefaultSetupUI
+    };
+})();

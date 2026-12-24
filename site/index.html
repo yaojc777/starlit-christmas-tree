@@ -141,8 +141,9 @@
     .key { top: 8px; right: 10px; }
 }
 </style>
+<link rel="stylesheet" href="./seasonal.css">
 </head>
-<body>
+<body data-theme="gallery">
     <script>
     /* file:// 守卫：直接双击 html 时，浏览器会以 CORS 拦掉 ES Module 与 WASM，
        页面必定一片黑。与其让人猜，不如直接说明原因和正确用法。 */
@@ -246,33 +247,6 @@ const THEMES = [
         accent: '#8fd8ff',
         glow: 'rgba(143, 216, 255, 0.20)',
         pal: ['#061826', '#1a5378', '#5fb0d8', '#c8ecff', '#ffffff', '#6f8fd8']
-    },
-    {
-        id: 'aurora',
-        name: '极光',
-        sub: '流光 · 秘境',
-        file: 'aurora.html',
-        accent: '#7ef0dc',
-        glow: 'rgba(126, 240, 220, 0.22)',
-        pal: ['#031420', '#0e5c6a', '#22c8b8', '#7effdf', '#f0ffff', '#a06bff']
-    },
-    {
-        id: 'cyber',
-        name: '赛博霓虹',
-        sub: '电光 · 全息',
-        file: 'cyber.html',
-        accent: '#00f0ff',
-        glow: 'rgba(0, 240, 255, 0.22)',
-        pal: ['#0a1030', '#1a1c66', '#00c8e8', '#62f8ff', '#ffffff', '#ff2eb0']
-    },
-    {
-        id: 'frozen',
-        name: '冰晶螺旋',
-        sub: '蓝雪 · 银带',
-        file: 'frozen.html',
-        accent: '#a8dcff',
-        glow: 'rgba(168, 220, 255, 0.22)',
-        pal: ['#061a33', '#0f3f70', '#2a82c8', '#9bdcff', '#ffffff', '#d8ecff']
     }
 ];
 

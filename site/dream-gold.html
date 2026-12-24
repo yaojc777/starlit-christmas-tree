@@ -135,8 +135,10 @@ h1 { word-break: break-word; }
     #webcam-wrapper { width: 74px; height: 56px; bottom: 12px; right: 12px; }
 }
 </style>
+<link rel="stylesheet" href="./seasonal.css">
+<script src="./seasonal.js"></script>
 </head>
-<body>
+<body data-theme="gold">
     <script>
     /* file:// 守卫：直接双击 html 时，浏览器会以 CORS 拦掉 ES Module 与 WASM，
        页面必定一片黑。与其让人猜，不如直接说明原因和正确用法。 */
@@ -238,7 +240,7 @@ h1 { word-break: break-word; }
 
     <script>
         // --- GLOBAL VARIABLES ---
-        let userPhotos = [];
+        let userPhotos = window.StarlitExtras ? window.StarlitExtras.DEFAULT_PHOTOS.slice() : [];
         let userAudio = null;
         let isCameraReady = false;
         let globalStream = null;
@@ -266,7 +268,13 @@ h1 { word-break: break-word; }
                 document.getElementById('system-loader').style.display = 'none';
                 document.getElementById('setup-screen').style.display = 'none';
                 document.getElementById('fade-in').classList.add('gone');
-                setTimeout(() => { if (window.__demoActivate) window.__demoActivate(); }, 400);
+                setTimeout(() => {
+                    if (window.StarlitExtras) {
+                        window.StarlitExtras.addDefaultPhotos();
+                        window.StarlitExtras.playMusic();
+                    }
+                    if (window.__demoActivate) window.__demoActivate();
+                }, 400);
                 return;
             }
 
@@ -335,7 +343,9 @@ h1 { word-break: break-word; }
                 window.addPhotosToRunningScene(userPhotos);
             }
 
-            if (userAudio) {
+            if (window.StarlitExtras) {
+                window.StarlitExtras.playMusic(userAudio || null);
+            } else if (userAudio) {
                 const audioUrl = URL.createObjectURL(userAudio);
                 const audio = new Audio(audioUrl);
                 audio.loop = true;
@@ -1552,7 +1562,7 @@ h1 { word-break: break-word; }
                 if (!e.key || e.key.toLowerCase() !== 'h') return;
                 if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
                 hidden = !hidden;
-                ['ui-layer', 'diag', 'webcam-wrapper', 'back-menu'].forEach(function (id) {
+                ['ui-layer', 'diag', 'webcam-wrapper', 'back-menu', 'music-toggle'].forEach(function (id) {
                     var el = document.getElementById(id);
                     if (el) el.style.visibility = hidden ? 'hidden' : '';
                 });

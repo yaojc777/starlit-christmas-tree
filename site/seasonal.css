@@ -1,0 +1,220 @@
+@font-face {
+    font-family: 'Ma Shan Zheng';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('./vendor/fonts/ma-shan-zheng.ttf') format('truetype');
+}
+
+body {
+    --art-hi: #fff9e8;
+    --art-mid: #ffd477;
+    --art-lo: #c98529;
+    --art-glow: rgba(255, 190, 82, 0.52);
+    --art-ink: #241505;
+}
+
+body[data-theme="dream"] {
+    --art-hi: #f7fff9;
+    --art-mid: #a9efc1;
+    --art-lo: #4caa78;
+    --art-glow: rgba(110, 229, 163, 0.42);
+    --art-ink: #082015;
+}
+
+body[data-theme="classic"] {
+    --art-hi: #fffbe9;
+    --art-mid: #f4d26c;
+    --art-lo: #c6942e;
+    --art-glow: rgba(246, 210, 104, 0.46);
+    --art-ink: #211506;
+}
+
+body[data-theme="ice"] {
+    --art-hi: #ffffff;
+    --art-mid: #c9f1ff;
+    --art-lo: #68b9df;
+    --art-glow: rgba(128, 215, 255, 0.52);
+    --art-ink: #061b2b;
+}
+
+body[data-theme="gallery"] {
+    --art-hi: #fffdf4;
+    --art-mid: #ffe1a4;
+    --art-lo: #d39a42;
+    --art-glow: rgba(255, 205, 126, 0.36);
+}
+
+h1,
+.setup-container h2,
+.name {
+    font-family: 'Ma Shan Zheng', 'STKaiti', 'KaiTi', 'FangSong', cursive !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.025em !important;
+}
+
+h1 {
+    max-width: 96vw;
+    padding: 0.08em 24px 0.14em;
+    line-height: 1.2 !important;
+    background-image: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        var(--art-hi) 17%,
+        var(--art-mid) 44%,
+        #fff8df 56%,
+        var(--art-mid) 68%,
+        var(--art-lo) 100%
+    ) !important;
+    background-size: 100% 210%;
+    background-clip: text !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    text-shadow: none !important;
+    filter: drop-shadow(0 2px 0 rgba(8, 6, 4, 0.58))
+        drop-shadow(0 10px 26px var(--art-glow));
+    animation: artTitleSheen 6s ease-in-out infinite;
+    text-rendering: geometricPrecision;
+}
+
+@keyframes artTitleSheen {
+    0%, 100% { background-position: 50% 0%; }
+    50% { background-position: 50% 100%; }
+}
+
+#main-title {
+    font-size: clamp(52px, 8vw, 88px) !important;
+    text-align: center;
+}
+
+.setup-container h2 {
+    color: var(--art-hi) !important;
+    font-size: 36px !important;
+    line-height: 1.25 !important;
+    letter-spacing: 3px !important;
+    text-shadow: 0 0 26px var(--art-glow), 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.file-btn.default-selected {
+    color: var(--art-mid);
+    border-color: var(--art-mid);
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.08),
+        rgba(255, 206, 112, 0.10)
+    );
+}
+
+#music-toggle {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 140;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-color: color-mix(in srgb, var(--art-mid) 72%, transparent);
+    border-radius: 50%;
+    color: var(--art-hi);
+    background: rgba(7, 9, 14, 0.48);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), 0 0 20px transparent;
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+    cursor: pointer;
+    opacity: 0.9;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, color 0.22s ease,
+        border-color 0.22s ease, opacity 0.22s ease;
+}
+
+#music-toggle:hover,
+#music-toggle:focus-visible {
+    transform: scale(1.07);
+    opacity: 1;
+    color: var(--art-mid);
+    border-color: var(--art-mid);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34), 0 0 24px var(--art-glow);
+    outline: none;
+}
+
+#music-toggle svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+#music-toggle .icon-on,
+#music-toggle.is-playing .icon-off {
+    display: none;
+}
+
+#music-toggle.is-playing .icon-on {
+    display: block;
+}
+
+#music-toggle.is-playing {
+    color: var(--art-mid);
+    border-color: var(--art-mid);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32), 0 0 24px var(--art-glow);
+}
+
+body[data-theme="gallery"] h1 {
+    margin-top: 0;
+    font-size: clamp(52px, 7.8vw, 86px) !important;
+    letter-spacing: 0.02em !important;
+}
+
+body[data-theme="gallery"] .sub {
+    font-family: 'Ma Shan Zheng', 'STKaiti', 'KaiTi', cursive;
+    font-size: 17px;
+    letter-spacing: 2px;
+    color: #aaa08e;
+}
+
+body[data-theme="gallery"] .name {
+    font-size: 25px;
+    letter-spacing: 2px !important;
+}
+
+@media (max-width: 640px) {
+    h1,
+    #main-title {
+        font-size: clamp(37px, 11vw, 62px) !important;
+        letter-spacing: 0 !important;
+        padding: 0.06em 12px 0.12em !important;
+    }
+
+    body[data-theme="gallery"] h1 {
+        font-size: clamp(36px, 10.5vw, 56px) !important;
+    }
+
+    body[data-theme="gallery"] .sub {
+        font-size: 15px;
+    }
+
+    .setup-container h2 {
+        font-size: 30px !important;
+    }
+
+    #music-toggle {
+        top: 10px;
+        right: 10px;
+        width: 40px;
+        height: 40px;
+    }
+
+    #music-toggle svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    h1 {
+        animation: none;
+    }
+}

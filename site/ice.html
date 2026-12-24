@@ -158,8 +158,10 @@ h1 { word-break: break-word; }
     #webcam-wrapper { width: 74px; height: 56px; bottom: 12px; right: 12px; }
 }
 </style>
+<link rel="stylesheet" href="./seasonal.css">
+<script src="./seasonal.js"></script>
 </head>
-<body>
+<body data-theme="ice">
     <script>
     /* file:// 守卫：直接双击 html 时，浏览器会以 CORS 拦掉 ES Module 与 WASM，
        页面必定一片黑。与其让人猜，不如直接说明原因和正确用法。 */
@@ -259,7 +261,7 @@ h1 { word-break: break-word; }
 
     <script>
         // --- GLOBAL VARIABLES ---
-        let userPhotos = [];
+        let userPhotos = window.StarlitExtras ? window.StarlitExtras.DEFAULT_PHOTOS.slice() : [];
         let userAudio = null;
         let isCameraReady = false;
         let globalStream = null; 
@@ -268,6 +270,19 @@ h1 { word-break: break-word; }
         window.onload = () => {
             // Start 3D Engine IMMEDIATELY in background
             if (window.startThreeEngine) window.startThreeEngine();
+
+            if (new URLSearchParams(location.search).has('demo')) {
+                document.getElementById('system-loader').style.display = 'none';
+                document.getElementById('setup-screen').style.display = 'none';
+                setTimeout(() => {
+                    if (window.StarlitExtras) {
+                        window.StarlitExtras.addDefaultPhotos();
+                        window.StarlitExtras.playMusic();
+                    }
+                    if (window.activateInteraction) window.activateInteraction();
+                }, 400);
+                return;
+            }
 
             // UI Logic
             const status = document.getElementById('sys-status');
@@ -350,7 +365,9 @@ h1 { word-break: break-word; }
             }
 
             // 3. Play Audio
-            if(userAudio) {
+            if (window.StarlitExtras) {
+                window.StarlitExtras.playMusic(userAudio || null);
+            } else if(userAudio) {
                 const audioUrl = URL.createObjectURL(userAudio);
                 const audio = new Audio(audioUrl);
                 audio.loop = true;
@@ -954,7 +971,7 @@ h1 { word-break: break-word; }
                 if (!e.key || e.key.toLowerCase() !== 'h') return;
                 if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
                 hidden = !hidden;
-                ['ui-layer', 'diag', 'webcam-wrapper', 'back-menu'].forEach(function (id) {
+                ['ui-layer', 'diag', 'webcam-wrapper', 'back-menu', 'music-toggle'].forEach(function (id) {
                     var el = document.getElementById(id);
                     if (el) el.style.visibility = hidden ? 'hidden' : '';
                 });

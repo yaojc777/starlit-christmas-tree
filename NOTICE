@@ -21,9 +21,6 @@ Copyright 2026 wangxj26
    - 「星夜」dream.html：视觉层完全重写，42000 个点精灵 + 自定义着色器，
      形态插值（聚拢/散开）移入顶点着色器，CPU 零开销
    - 「鎏金」dream-gold.html：暖金配色版本，含 72 颗立体挂饰
-   - 「极光」aurora.html：天空极光帷幕着色器、树身极光色带、虹彩冰晶棱柱与冰湖涟漪
-   - 「赛博霓虹」cyber.html：霓虹脉冲扫描波、全息扫描环、Tron 网格地面与双股光轨
-   - 「冰晶螺旋」frozen.html：冷蓝六角雪花、银色双股光带、螺旋冰晶纹理与合照挂树
    - 保留原版「经典」classic.html 与「冰雪」ice.html
 
 3. 交互修复
@@ -37,6 +34,12 @@ Copyright 2026 wangxj26
    - 按屏幕宽高比自适应取景、移动端粒子降档
    - 纯静态，可直接部署到任意静态托管
 
+5. 内容与字体增强
+   - 预置用户提供的 8 张照片为可放大照片云，仍可在设置页替换
+   - 预置《Jingle Bells - Kevin MacLeod》为循环背景音乐，并提供播放 / 暂停按钮
+   - 标题与设置页主标题使用手写书法艺术字：Ma Shan Zheng
+   - 新增 site/seasonal.css 与 site/seasonal.js，四套主题与选择页共用
+
 ======================================================================
 第三方组件
 ======================================================================
@@ -44,3 +47,14 @@ Copyright 2026 wangxj26
 three.js                    MIT License              见 site/vendor/three/LICENSE
 @mediapipe/tasks-vision     Apache License 2.0
 Cinzel 字体                  SIL Open Font License 1.1
+Ma Shan Zheng 字体          SIL Open Font License 1.1
+
+======================================================================
+用户提供素材
+======================================================================
+
+site/assets/photos/photo-01.jpeg 至 photo-08.jpeg
+site/assets/audio/jingle-bells.mp3
+
+以上照片与音频由项目委托方提供；Apache License 2.0 不自动覆盖这些媒体素材，
+公开再分发或商用前请由提供方确认相应使用权。
