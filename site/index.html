@@ -141,7 +141,14 @@
     .key { top: 8px; right: 10px; }
 }
 </style>
-<link rel="stylesheet" href="./seasonal.css">
+<script>
+(function () {
+    var cdn = /\.github\.io$/i.test(location.hostname)
+        ? 'https://gcore.jsdelivr.net/gh/yaojc777/starlit-christmas-tree@main/site/'
+        : './';
+    document.write('<link rel="stylesheet" href="' + cdn + 'seasonal.css">');
+})();
+</script>
 </head>
 <body data-theme="gallery">
     <script>

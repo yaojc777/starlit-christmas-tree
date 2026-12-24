@@ -154,6 +154,12 @@
     function boot() {
         injectMusicButton();
         prepareDefaultSetupUI();
+
+        var backMenu = document.getElementById('back-menu');
+        if (backMenu) {
+            var basePath = location.pathname.replace(/[^/]*$/, '');
+            backMenu.href = location.origin + basePath;
+        }
     }
 
     if (document.readyState === 'loading') {
