@@ -133,7 +133,9 @@
         var photoButton = document.getElementById('photo-btn');
         if (photoButton && !photoButton.classList.contains('selected')) {
             photoButton.classList.add('default-selected');
-            photoButton.textContent = '内置 8 张 · 点击替换（最多 ' + getPhotoLimit() + ' 张）';
+            photoButton.textContent = document.body.dataset.defaultPhotos === 'none'
+                ? '空白 · 可自行添加（最多 ' + getPhotoLimit() + ' 张）'
+                : '内置 8 张 · 点击替换（最多 ' + getPhotoLimit() + ' 张）';
         }
 
         var musicButton = document.getElementById('music-btn');
@@ -144,6 +146,7 @@
     }
 
     function addDefaultPhotos() {
+        if (document.body && document.body.dataset.defaultPhotos === 'none') return false;
         if (window.addPhotosToRunningScene) {
             window.addPhotosToRunningScene(DEFAULT_PHOTOS);
             return true;

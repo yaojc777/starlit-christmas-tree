@@ -60,6 +60,13 @@
         max-width: 640px;
         margin: 0 auto;
     }
+    @media (min-width: 561px) {
+        .grid > .card:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            width: calc(50% - 10px);
+            justify-self: center;
+        }
+    }
     @media (max-width: 560px) {
         .grid { grid-template-columns: 1fr; max-width: 340px; }
     }
@@ -146,7 +153,7 @@
 <script>
 (function () {
     var cdn = /\.github\.io$/i.test(location.hostname)
-        ? 'https://gcore.jsdelivr.net/gh/yaojc777/starlit-christmas-tree@v5/site/'
+        ? 'https://gcore.jsdelivr.net/gh/yaojc777/starlit-christmas-tree@v6/site/'
         : './';
     document.write('<link rel="stylesheet" href="' + cdn + 'seasonal.css">');
 })();
@@ -225,7 +232,7 @@ const THEMES = [
         id: 'gold',
         name: '鎏金',
         sub: '暖金 · 富贵',
-        file: 'dream-gold.html?v=5',
+        file: 'dream-gold.html?v=6',
         accent: '#f0c063',
         glow: 'rgba(240, 192, 99, 0.22)',
         pal: ['#241606', '#7a5416', '#e0a83c', '#ffd070', '#fffdf2', '#d8352c']
@@ -234,7 +241,7 @@ const THEMES = [
         id: 'dream',
         name: '星夜',
         sub: '冷绿 · 星光',
-        file: 'dream.html?v=5',
+        file: 'dream.html?v=6',
         accent: '#7fe0a6',
         glow: 'rgba(127, 224, 166, 0.20)',
         pal: ['#0b2216', '#1f7a4a', '#4fbf7e', '#a8f0c4', '#fff7e2', '#c9b0ff']
@@ -243,7 +250,7 @@ const THEMES = [
         id: 'classic',
         name: '经典',
         sub: '金绿红 · 珠宝感',
-        file: 'classic.html?v=5',
+        file: 'classic.html?v=6',
         accent: '#e0bb52',
         glow: 'rgba(224, 187, 82, 0.20)',
         pal: ['#08190d', '#1b5c2a', '#3f8a4a', '#ffd966', '#fffbe8', '#b01818']
@@ -252,10 +259,19 @@ const THEMES = [
         id: 'ice',
         name: '冰雪',
         sub: '霜白 · 冰蓝',
-        file: 'ice.html?v=5',
+        file: 'ice.html?v=6',
         accent: '#8fd8ff',
         glow: 'rgba(143, 216, 255, 0.20)',
         pal: ['#061826', '#1a5378', '#5fb0d8', '#c8ecff', '#ffffff', '#6f8fd8']
+    },
+    {
+        id: 'blank',
+        name: '留白',
+        sub: '纯树 · 无预置照片',
+        file: 'blank.html?v=6',
+        accent: '#d8d1c4',
+        glow: 'rgba(216, 209, 196, 0.20)',
+        pal: ['#171512', '#5f574a', '#b7aa91', '#f3ead8', '#fffdf7', '#d8a84f']
     }
 ];
 
